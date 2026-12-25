@@ -1,0 +1,17 @@
+name: AWS connection test
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Log in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::296222413836:role/github-learning
+          aws-region: ap-south-1
+      - name: Show who I am in AWS
+        run: aws sts get-caller-identity
