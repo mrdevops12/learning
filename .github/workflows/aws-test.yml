@@ -1,17 +1,29 @@
-name: AWS connection test
+name: Terraform S3
 on:
   workflow_dispatch:
+    inputs:
+      action:
+        description: What should Terraform do?
+        type: choice
+        options: [plan, apply]
+        default: plan
 permissions:
   id-token: write
   contents: read
 jobs:
-  test:
+  terraform:
     runs-on: ubuntu-latest
     steps:
-      - name: Log in to AWS
-        uses: aws-actions/configure-aws-credentials@v6
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::296222413836:role/github-learning
-          aws-region: ap-south-1
-      - name: Show who I am in AWS
-        run: aws sts get-caller-identity
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: hashicorp/setup-terraform@v4
+      - run: terraform init -input=false
+      - name: Plan
+        if: inputs.action == 'plan'
+        run: terraform plan -input=false
+      - name: Apply
+        if: inputs.action == 'apply'
+        run: terraform apply -auto-approve -input=false
